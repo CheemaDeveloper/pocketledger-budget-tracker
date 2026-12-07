@@ -1,0 +1,202 @@
+/* ==========================================================
+   Alex Morgan Portfolio | style.css
+   Mobile-first: base styles are for phones, and the
+   @media (min-width) blocks at the bottom add larger layouts.
+   Animations: letter rise (hero), scroll reveal, scrolling strip,
+   floating shapes, growing skill bars, hover effects.
+   ========================================================== */
+
+/* ---------- 1. Design tokens (edit colours here) ---------- */
+:root {
+  --bone: #efede8;      /* page background */
+  --ink: #121212;       /* text and strong blocks */
+  --lime: #c8f031;      /* accent */
+  --stone: #dcd8ce;     /* quiet alternate background */
+  --muted: #4b4b46;     /* secondary text */
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --header-h: 60px;
+}
+
+/* ---------- 2. Reset and base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bone);
+  overflow-x: hidden; /* the tilted strip must never cause sideways scrolling */
+}
+
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 0.4rem; }
+p + p { margin-top: 1em; }
+a { color: inherit; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.container { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+.section { padding-block: 5rem; }
+.section--stone { background: var(--stone); }
+
+/* ---------- 3. Scroll progress bar and navbar ---------- */
+.progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: 3px;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.site-header { position: sticky; top: 0; z-index: 100; background: var(--bone); }
+.nav { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }
+.logo { font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
+.nav-links { display: flex; gap: 1.25rem; margin: 0; padding: 0; list-style: none; font-weight: 600; }
+.nav-links a { text-decoration: none; background: linear-gradient(var(--ink), var(--ink)) left bottom / 0 2px no-repeat; transition: background-size 0.3s var(--ease); }
+.nav-links a:hover { background-size: 100% 2px; }
+
+/* ---------- 4. Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 0.95rem 1.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s var(--ease);
+}
+.btn:hover { background: var(--lime); transform: translateY(-3px); }
+
+/* ---------- 5. Scroll reveal ----------
+   Elements with .reveal start hidden, then script.js adds .is-visible.
+   They are only hidden when JavaScript is on (.js), so nothing is lost without it. */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--d, 0s); }
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* ---------- 6. Hero ---------- */
+.hero { position: relative; overflow: hidden; padding-top: 4rem; }
+.hero .container { position: relative; z-index: 1; padding-bottom: 5.5rem; }
+
+/* A lime disc that drifts slowly behind the name */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 3rem; right: -5rem;
+  width: 15rem; height: 15rem;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+.hero-role { margin-bottom: 1rem; font-weight: 600; }
+.hero-name { font-size: clamp(4.2rem, 21vw, 12rem); font-weight: 800; line-height: 0.88; letter-spacing: -0.05em; margin-bottom: 1.75rem; }
+
+/* Each word is a clipping window; each letter slides up into it */
+.word { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.char { display: inline-block; transform: translateY(110%); animation: rise 0.8s var(--ease) forwards; animation-delay: calc(var(--i) * 60ms + 150ms); }
+
+.lead { max-width: 30rem; margin-bottom: 2rem; font-size: 1.15rem; color: var(--muted); }
+
+/* Skills strip: tilted, endless, pure CSS */
+.marquee { overflow: hidden; padding-block: 1rem; margin-inline: -1rem; color: var(--lime); background: var(--ink); transform: rotate(-1.5deg); }
+.marquee-track { display: flex; width: max-content; animation: scroll 28s linear infinite; }
+.marquee-track p { margin: 0; padding-right: 0.5rem; font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
+
+/* ---------- 7. Work cards ---------- */
+.cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+
+.card {
+  overflow: hidden;
+  background: var(--bone);
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.card:hover { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 var(--ink); }
+.card-body { padding: 1.25rem 1.35rem 1.5rem; }
+.card-body p { color: var(--muted); }
+.tags { margin-top: 0.9rem !important; font-size: 0.9rem; font-weight: 600; color: var(--ink) !important; }
+
+/* Coloured panel with a floating shape */
+.visual { position: relative; height: 10rem; overflow: hidden; border-bottom: 2px solid var(--ink); }
+.card--lime .visual { background: var(--lime); }
+.card--ink .visual { background: var(--ink); }
+.card--stone .visual { background: var(--stone); }
+
+.shape { position: absolute; left: 50%; top: 50%; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; transition: transform 0.6s var(--ease); animation: float 4s ease-in-out infinite alternate; }
+.shape--circle { border-radius: 50%; background: var(--ink); }
+.shape--square { background: var(--lime); }
+.shape--triangle { background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.card:hover .shape--circle { transform: scale(1.35); }
+.card:hover .shape--square { transform: rotate(135deg); }
+.card:hover .shape--triangle { transform: rotate(120deg) scale(1.15); }
+
+/* ---------- 8. About and skill bars ---------- */
+.about { display: grid; gap: 2.5rem; }
+.about p { max-width: 34rem; }
+
+.skills { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; align-content: start; }
+.skills span { display: block; margin-bottom: 0.35rem; font-weight: 700; }
+.bar { height: 14px; overflow: hidden; background: var(--bone); border: 2px solid var(--ink); border-radius: 999px; }
+.bar i { display: block; height: 100%; width: var(--level); background: var(--ink); }
+/* With JavaScript on, bars start empty and grow when their row scrolls into view */
+.js .bar i { width: 0; transition: width 1.2s var(--ease) 0.3s; }
+.js .is-visible .bar i { width: var(--level); }
+
+/* ---------- 9. Contact and footer ---------- */
+.contact { color: var(--bone); background: var(--ink); }
+.contact h2 { max-width: 16ch; }
+.mail {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 2rem;
+  font-size: clamp(1.3rem, 6.5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--lime);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: linear-gradient(var(--lime), var(--lime)) left bottom / 0 4px no-repeat;
+  transition: background-size 0.4s var(--ease);
+}
+.mail:hover { background-size: 100% 4px; }
+.social { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0; padding: 0; list-style: none; font-weight: 600; }
+.contact :focus-visible { outline-color: var(--lime); }
+
+.site-footer { padding-block: 1.5rem; font-size: 0.9rem; color: var(--bone); background: var(--ink); border-top: 1px solid rgba(239, 237, 232, 0.2); }
+
+/* ---------- 10. Keyframes ---------- */
+@keyframes rise { to { transform: translateY(0); } }
+@keyframes scroll { to { transform: translateX(-50%); } }          /* moves exactly one copy of the text */
+@keyframes drift { to { transform: translate(-2.5rem, 3rem) scale(1.12); } }
+@keyframes float { to { translate: 0 -0.75rem; } }
+
+/* ---------- 11. Reduced motion: show everything, move nothing ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .char { transform: none; }
+  .js .reveal { opacity: 1; transform: none; }
+  .js .bar i { width: var(--level); }
+}
+
+/* ==========================================================
+   Larger screens
+   ========================================================== */
+@media (min-width: 40rem) {
+  .hero::before { right: 4%; width: 22rem; height: 22rem; }
+  .nav-links { gap: 2rem; }
+}
+
+@media (min-width: 56rem) {
+  .section { padding-block: 7rem; }
+  .hero { padding-top: 6rem; }
+  .hero::before { right: 8%; top: 4rem; width: 30rem; height: 30rem; }
+  .about { grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: start; }
+          }
