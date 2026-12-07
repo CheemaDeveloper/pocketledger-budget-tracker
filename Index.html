@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PocketLedger | Personal budget tracker</title>
+  <meta name="description" content="PocketLedger is a simple personal budget tracker. Log income and expenses and see your balance at a glance.">
+  <meta name="theme-color" content="#F4F6F9">
+  <!-- Keep index.html, style.css and script.js in the same folder -->
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== 1. HEADER ===== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <h1>PocketLedger</h1>
+      <button class="btn btn--ghost" type="button" id="reset-btn">Reset Sample Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== 2. SUMMARY CARDS =====
+         The figures below are sample values. script.js will recalculate them.
+         Element ids are the hooks for the script. -->
+    <section class="summary" aria-label="Summary">
+      <article class="card card--balance">
+        <h2>Balance</h2>
+        <p class="amount amount--balance" id="balance-amount">$2,145.50</p>
+        <p class="hint">Income minus expenses</p>
+      </article>
+      <article class="card">
+        <h2>Income</h2>
+        <p class="amount amount--income" id="income-amount">$3,650.00</p>
+      </article>
+      <article class="card">
+        <h2>Expenses</h2>
+        <p class="amount amount--expense" id="expense-amount">$1,504.50</p>
+      </article>
+    </section>
+
+    <div class="layout">
+
+      <!-- ===== 3. ADD TRANSACTION FORM ===== -->
+      <section class="card form-card" aria-labelledby="add-title">
+        <h2 id="add-title">Add transaction</h2>
+
+        <form id="transaction-form" class="form" novalidate>
+          <div class="field field--full">
+            <label for="title">Title</label>
+            <input id="title" name="title" type="text" placeholder="e.g. Groceries" maxlength="60" autocomplete="off" required>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input id="amount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+          </div>
+
+          <div class="field">
+            <label for="type">Type</label>
+            <select id="type" name="type">
+              <option value="expense" selected>Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+
+          <div class="field field--full">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <optgroup label="Expense categories">
+                <option value="Food">Food</option>
+                <option value="Housing">Housing</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Health">Health</option>
+                <option value="Entertainment">Entertainment</option>
+              </optgroup>
+              <optgroup label="Income categories">
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Gift">Gift</option>
+                <option value="Other">Other</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- script.js can show validation messages here -->
+          <p class="form-error field--full" id="form-error" role="alert" hidden></p>
+
+          <div class="field--full">
+            <button class="btn btn--primary" type="submit">Add Transaction</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== 4 and 5. FILTERS AND TRANSACTION LIST ===== -->
+      <section class="history" aria-labelledby="history-title">
+        <h2 id="history-title">Transactions</h2>
+
+        <!-- Filter buttons: script.js reads data-filter and updates aria-pressed -->
+        <div class="segmented" role="group" aria-label="Filter transactions">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="income" aria-pressed="false">Income</button>
+          <button type="button" data-filter="expense" aria-pressed="false">Expense</button>
+        </div>
+
+        <!-- List container. Each row carries data-type so it can be filtered.
+             These seven rows are sample data and match the summary figures above. -->
+        <div class="card list-card">
+          <ul class="txn-list" id="transaction-list">
+            <li class="txn txn--expense" data-type="expense">
+              <div class="txn-main">
+                <p class="txn-title">Movie night</p>
+                <p class="txn-meta">Entertainment, Dec 4</p>
+              </div>
+              <p class="txn-amount">-$22.00</p>
+            </li>
+            <li class="txn txn--income" data-type="income">
+              <div class="txn-main">
+                <p class="txn-title">Logo design project</p>
+                <p class="txn-meta">Freelance, Dec 3</p>
+              </div>
+              <p class="txn-amount">+$450.00</p>
+            </li>
+            <li class="txn txn--expense" data-type="expense">
+              <div class="txn-main">
+                <p class="txn-title">Electric bill</p>
+                <p class="txn-meta">Utilities, Dec 3</p>
+              </div>
+              <p class="txn-amount">-$78.20</p>
+            </li>
+            <li class="txn txn--expense" data-type="expense">
+              <div class="txn-main">
+                <p class="txn-title">Groceries</p>
+                <p class="txn-meta">Food, Dec 2</p>
+              </div>
+              <p class="txn-amount">-$164.30</p>
+            </li>
+            <li class="txn txn--expense" data-type="expense">
+              <div class="txn-main">
+                <p class="txn-title">Metro card</p>
+                <p class="txn-meta">Transport, Dec 2</p>
+              </div>
+              <p class="txn-amount">-$40.00</p>
+            </li>
+            <li class="txn txn--expense" data-type="expense">
+              <div class="txn-main">
+                <p class="txn-title">Rent</p>
+                <p class="txn-meta">Housing, Dec 1</p>
+              </div>
+              <p class="txn-amount">-$1,200.00</p>
+            </li>
+            <li class="txn txn--income" data-type="income">
+              <div class="txn-main">
+                <p class="txn-title">Monthly salary</p>
+                <p class="txn-meta">Salary, Dec 1</p>
+              </div>
+              <p class="txn-amount">+$3,200.00</p>
+            </li>
+          </ul>
+
+          <!-- Shown by script.js when the current filter has no matches -->
+          <p class="empty" id="empty-state" hidden>No transactions to show. Add one with the form.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+</body>
+</html>
