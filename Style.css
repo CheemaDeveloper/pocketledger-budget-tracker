@@ -1,202 +1,207 @@
 /* ==========================================================
-   Alex Morgan Portfolio | style.css
+   PocketLedger | style.css
    Mobile-first: base styles are for phones, and the
-   @media (min-width) blocks at the bottom add larger layouts.
-   Animations: letter rise (hero), scroll reveal, scrolling strip,
-   floating shapes, growing skill bars, hover effects.
+   @media (min-width) blocks at the bottom add wider layouts.
    ========================================================== */
 
-/* ---------- 1. Design tokens (edit colours here) ---------- */
+/* ---------- 1. Design tokens (edit colours and fonts here) ---------- */
 :root {
-  --bone: #efede8;      /* page background */
-  --ink: #121212;       /* text and strong blocks */
-  --lime: #c8f031;      /* accent */
-  --stone: #dcd8ce;     /* quiet alternate background */
-  --muted: #4b4b46;     /* secondary text */
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --header-h: 60px;
+  color-scheme: light;
+  --bg: #f4f6f9;            /* soft cool page background */
+  --card: #ffffff;          /* pure white cards */
+  --text: #1e293b;          /* deep slate */
+  --muted: #475569;         /* secondary text */
+  --line: #e2e8f0;          /* borders and dividers */
+  --field: #cbd5e1;         /* form control borders */
+  --income: #059669;        /* emerald: large figures, bars, focus ring */
+  --expense: #dc2626;       /* rose: expenses */
+  /* Emerald is too light for small text on white, so small income text uses a darker shade */
+  --income-text: #047857;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 
 /* ---------- 2. Reset and base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
 
 body {
   margin: 0;
   font-family: var(--sans);
-  line-height: 1.6;
-  color: var(--ink);
-  background: var(--bone);
-  overflow-x: hidden; /* the tilted strip must never cause sideways scrolling */
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
 }
 
-h1, h2, h3, p { margin: 0; }
-h2 { font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
-h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 0.4rem; }
-p + p { margin-top: 1em; }
-a { color: inherit; }
+h1, h2 { margin: 0; line-height: 1.2; }
+h2 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
 
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* Keep digits the same width so figures line up */
+.amount, .txn-amount { font-variant-numeric: tabular-nums; }
 
-.container { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
-.section { padding-block: 5rem; }
-.section--stone { background: var(--stone); }
+/* Visible keyboard focus everywhere */
+:focus-visible { outline: 3px solid var(--income); outline-offset: 2px; }
 
-/* ---------- 3. Scroll progress bar and navbar ---------- */
-.progress {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 200;
-  height: 3px;
-  background: var(--ink);
-  transform-origin: left;
-  transform: scaleX(0);
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
 
-.site-header { position: sticky; top: 0; z-index: 100; background: var(--bone); }
-.nav { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }
-.logo { font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
-.nav-links { display: flex; gap: 1.25rem; margin: 0; padding: 0; list-style: none; font-weight: 600; }
-.nav-links a { text-decoration: none; background: linear-gradient(var(--ink), var(--ink)) left bottom / 0 2px no-repeat; transition: background-size 0.3s var(--ease); }
-.nav-links a:hover { background-size: 100% 2px; }
+/* ---------- 3. Layout helpers ---------- */
+.container { width: min(100% - 2rem, 62rem); margin-inline: auto; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
 
 /* ---------- 4. Buttons ---------- */
 .btn {
-  display: inline-block;
-  padding: 0.95rem 1.7rem;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 0.2s, transform 0.2s var(--ease);
+  min-height: 44px;             /* comfortable tap target */
+  padding: 0.65rem 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
-.btn:hover { background: var(--lime); transform: translateY(-3px); }
+.btn--primary { width: 100%; color: #fff; background: var(--text); }
+.btn--primary:hover { background: #0f172a; }
+.btn--ghost { color: var(--text); background: transparent; border-color: var(--field); }
+.btn--ghost:hover { background: var(--card); border-color: var(--text); }
 
-/* ---------- 5. Scroll reveal ----------
-   Elements with .reveal start hidden, then script.js adds .is-visible.
-   They are only hidden when JavaScript is on (.js), so nothing is lost without it. */
-.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--d, 0s); }
-.js .reveal.is-visible { opacity: 1; transform: none; }
+/* ---------- 5. Header ---------- */
+.app-header { background: var(--card); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+.app-header h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.app-header .btn { min-height: 40px; padding-block: 0.4rem; font-size: 0.9rem; }
 
-/* ---------- 6. Hero ---------- */
-.hero { position: relative; overflow: hidden; padding-top: 4rem; }
-.hero .container { position: relative; z-index: 1; padding-bottom: 5.5rem; }
+/* ---------- 6. Summary cards ---------- */
+/* Phones: Balance spans the full width, Income and Expenses sit side by side */
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-block: 1.25rem; }
+.summary .card { padding: 1.1rem 1.1rem 1.2rem; }
+.summary h2 { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+.card--balance { grid-column: 1 / -1; padding: 1.4rem 1.25rem 1.5rem; }
 
-/* A lime disc that drifts slowly behind the name */
-.hero::before {
-  content: "";
-  position: absolute;
-  top: 3rem; right: -5rem;
-  width: 15rem; height: 15rem;
-  border-radius: 50%;
-  background: var(--lime);
-  animation: drift 9s ease-in-out infinite alternate;
+.amount { margin-top: 0.35rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.amount--balance { font-size: clamp(2.4rem, 11vw, 3.25rem); letter-spacing: -0.03em; }
+.amount--income { color: var(--income); }
+.amount--expense { color: var(--expense); }
+.hint { margin-top: 0.25rem; font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- 7. Page layout: form and history ---------- */
+.layout { display: grid; gap: 1.25rem; padding-bottom: 3rem; }
+
+/* ---------- 8. Add Transaction form ---------- */
+.form-card { padding: 1.25rem; }
+.form { display: grid; gap: 1rem; margin-top: 1rem; }
+.field { display: grid; gap: 0.35rem; }
+.field label { font-size: 0.9rem; font-weight: 600; }
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  font-size: 1rem;              /* 16px stops phones zooming in on focus */
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--field);
+  border-radius: 10px;
 }
+.field input::placeholder { color: #64748b; }
+.form-error { font-size: 0.9rem; font-weight: 600; color: var(--expense); }
 
-.hero-role { margin-bottom: 1rem; font-weight: 600; }
-.hero-name { font-size: clamp(4.2rem, 21vw, 12rem); font-weight: 800; line-height: 0.88; letter-spacing: -0.05em; margin-bottom: 1.75rem; }
-
-/* Each word is a clipping window; each letter slides up into it */
-.word { display: block; overflow: hidden; padding-bottom: 0.08em; }
-.char { display: inline-block; transform: translateY(110%); animation: rise 0.8s var(--ease) forwards; animation-delay: calc(var(--i) * 60ms + 150ms); }
-
-.lead { max-width: 30rem; margin-bottom: 2rem; font-size: 1.15rem; color: var(--muted); }
-
-/* Skills strip: tilted, endless, pure CSS */
-.marquee { overflow: hidden; padding-block: 1rem; margin-inline: -1rem; color: var(--lime); background: var(--ink); transform: rotate(-1.5deg); }
-.marquee-track { display: flex; width: max-content; animation: scroll 28s linear infinite; }
-.marquee-track p { margin: 0; padding-right: 0.5rem; font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
-
-/* ---------- 7. Work cards ---------- */
-.cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-
-.card {
-  overflow: hidden;
-  background: var(--bone);
-  border: 2px solid var(--ink);
-  border-radius: 20px;
-  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+/* ---------- 9. Filter buttons (segmented control) ---------- */
+.history h2 { margin-bottom: 0.75rem; }
+.segmented { display: flex; gap: 4px; padding: 4px; margin-bottom: 1rem; background: #e2e8f0; border-radius: 12px; }
+.segmented button {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
 }
-.card:hover { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 var(--ink); }
-.card-body { padding: 1.25rem 1.35rem 1.5rem; }
-.card-body p { color: var(--muted); }
-.tags { margin-top: 0.9rem !important; font-size: 0.9rem; font-weight: 600; color: var(--ink) !important; }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { color: var(--text); background: var(--card); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15); }
 
-/* Coloured panel with a floating shape */
-.visual { position: relative; height: 10rem; overflow: hidden; border-bottom: 2px solid var(--ink); }
-.card--lime .visual { background: var(--lime); }
-.card--ink .visual { background: var(--ink); }
-.card--stone .visual { background: var(--stone); }
+/* ---------- 10. Transaction list ---------- */
+.list-card { overflow: hidden; }
+.txn-list { margin: 0; padding: 0; list-style: none; }
 
-.shape { position: absolute; left: 50%; top: 50%; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; transition: transform 0.6s var(--ease); animation: float 4s ease-in-out infinite alternate; }
-.shape--circle { border-radius: 50%; background: var(--ink); }
-.shape--square { background: var(--lime); }
-.shape--triangle { background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.card:hover .shape--circle { transform: scale(1.35); }
-.card:hover .shape--square { transform: rotate(135deg); }
-.card:hover .shape--triangle { transform: rotate(120deg) scale(1.15); }
-
-/* ---------- 8. About and skill bars ---------- */
-.about { display: grid; gap: 2.5rem; }
-.about p { max-width: 34rem; }
-
-.skills { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; align-content: start; }
-.skills span { display: block; margin-bottom: 0.35rem; font-weight: 700; }
-.bar { height: 14px; overflow: hidden; background: var(--bone); border: 2px solid var(--ink); border-radius: 999px; }
-.bar i { display: block; height: 100%; width: var(--level); background: var(--ink); }
-/* With JavaScript on, bars start empty and grow when their row scrolls into view */
-.js .bar i { width: 0; transition: width 1.2s var(--ease) 0.3s; }
-.js .is-visible .bar i { width: var(--level); }
-
-/* ---------- 9. Contact and footer ---------- */
-.contact { color: var(--bone); background: var(--ink); }
-.contact h2 { max-width: 16ch; }
-.mail {
-  display: inline-block;
-  max-width: 100%;
-  margin-bottom: 2rem;
-  font-size: clamp(1.3rem, 6.5vw, 3.25rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--lime);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  background: linear-gradient(var(--lime), var(--lime)) left bottom / 0 4px no-repeat;
-  transition: background-size 0.4s var(--ease);
+.txn {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; /* minmax(0, ...) lets long titles wrap */
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 0.9rem 1.3rem;
+  border-bottom: 1px solid var(--line);
 }
-.mail:hover { background-size: 100% 4px; }
-.social { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0; padding: 0; list-style: none; font-weight: 600; }
-.contact :focus-visible { outline-color: var(--lime); }
+.txn:last-child { border-bottom: 0; }
+.txn[hidden] { display: none; } /* needed because .txn sets display */
 
-.site-footer { padding-block: 1.5rem; font-size: 0.9rem; color: var(--bone); background: var(--ink); border-top: 1px solid rgba(239, 237, 232, 0.2); }
+/* Coloured bar on the left shows the type at a glance */
+.txn::before { content: ""; position: absolute; left: 0.6rem; top: 0.9rem; bottom: 0.9rem; width: 4px; border-radius: 2px; }
+.txn--income::before { background: var(--income); }
+.txn--expense::before { background: var(--expense); }
 
-/* ---------- 10. Keyframes ---------- */
-@keyframes rise { to { transform: translateY(0); } }
-@keyframes scroll { to { transform: translateX(-50%); } }          /* moves exactly one copy of the text */
-@keyframes drift { to { transform: translate(-2.5rem, 3rem) scale(1.12); } }
-@keyframes float { to { translate: 0 -0.75rem; } }
+.txn-title { font-weight: 600; overflow-wrap: anywhere; }
+.txn-meta { font-size: 0.875rem; color: var(--muted); }
+.txn-amount { font-weight: 700; white-space: nowrap; }
+.txn--income .txn-amount { color: var(--income-text); }
+.txn--expense .txn-amount { color: var(--expense); }
 
-/* ---------- 11. Reduced motion: show everything, move nothing ---------- */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .char { transform: none; }
-  .js .reveal { opacity: 1; transform: none; }
-  .js .bar i { width: var(--level); }
-}
+.empty { padding: 2rem 1.25rem; text-align: center; color: var(--muted); }
 
 /* ==========================================================
    Larger screens
    ========================================================== */
+
+/* Tablets: three summary cards in one row, two-column form */
 @media (min-width: 40rem) {
-  .hero::before { right: 4%; width: 22rem; height: 22rem; }
-  .nav-links { gap: 2rem; }
+  .summary { grid-template-columns: 1.5fr 1fr 1fr; gap: 1rem; }
+  .card--balance { grid-column: auto; }
+  .form { grid-template-columns: 1fr 1fr; }
+  .field--full { grid-column: 1 / -1; }
+  .amount { font-size: 1.75rem; }
 }
 
+/* Desktop: form on the left (stays in view), history on the right */
 @media (min-width: 56rem) {
-  .section { padding-block: 7rem; }
-  .hero { padding-top: 6rem; }
-  .hero::before { right: 8%; top: 4rem; width: 30rem; height: 30rem; }
-  .about { grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: start; }
-          }
+  .layout { grid-template-columns: 22rem 1fr; align-items: start; gap: 1.5rem; }
+  .form-card { position: sticky; top: 1.25rem; }
+  .txn { padding-block: 1rem; }
+}
+
+/* ==========================================================
+   Added for script.js: delete button, input errors, negative balance
+   ========================================================== */
+.txn-side { display: flex; align-items: center; gap: 0.25rem; }
+.txn-delete {
+  display: grid;
+  place-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.txn-delete:hover { color: var(--expense); background: #fee2e2; }
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"] { border-color: var(--expense); }
+
+.amount--negative { color: var(--expense); }
